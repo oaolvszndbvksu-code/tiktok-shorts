@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TikTok Shorts</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+#feed{height:100dvh;width:100%;overflow-y:auto;scroll-snap-type:y mandatory}
+.video-card{height:100dvh;width:100%;position:relative;scroll-snap-align:start;background:#111;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}
+.top{position:absolute;top:35px;left:0;right:0;display:flex;justify-content:center;gap:28px;z-index:3;font-weight:bold;text-shadow:0 1px 5px #000}
+.top span{opacity:.65}
+.top .active{opacity:1;border-bottom:2px solid white;padding-bottom:7px}
+.info{position:absolute;bottom:65px;left:16px;right:75px;z-index:2;text-shadow:0 1px 5px #000}
+.info h3{font-size:17px;margin:8px 0}
+.info p{font-size:14px;line-height:1.5}
+.actions{position:absolute;right:12px;bottom:115px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:23px}
+.action{border:0;background:transparent;color:white;font-size:27px;cursor:pointer;text-shadow:0 1px 5px #000}
+.action small{display:block;font-size:11px;text-align:center;margin-top:3px}
+.liked{color:#ff3158}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:53px;background:#000e;display:flex;justify-content:space-around;align-items:center;z-index:5;font-size:12px}
+.bottom span{cursor:pointer}
+.hint{position:absolute;top:50%;left:0;right:0;text-align:center;color:#ddd;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000}
+</style>
+</head>
+<body>
+<div id="feed">
+  <section class="video-card">
+    <video playsinline loop muted autoplay
+      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+    <div class="top"><span>關注</span><span class="active">推薦</span></div>
+    <div class="info">
+      <h3>@Shorts_Demo</h3>
+      <p>歡迎來到我的短影片平台！上下滑動觀看下一條影片。</p>
+      <p>♪ Shorts 原創影片</p>
+    </div>
+    <div class="actions">
+      <button class="action like" onclick="like(this)">♡<small>喜歡</small></button>
+      <button class="action" onclick="comment()">▢<small>留言</small></button>
+      <button class="action" onclick="share()">➤<small>分享</small></button>
+      <button class="action" onclick="mute(this)">🔇<small>聲音</small></button>
+    </div>
+  </section>
+  <section class="video-card">
+    <video playsinline loop muted
+      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+    <div class="top"><span>關注</span><span class="active">推薦</span></div>
+    <div class="info">
+      <h3>@Shorts_Demo</h3>
+      <p>第二條示範影片。稍後可以換成獲得授權的熱門影片。</p>
+      <p>♪ Shorts 原創影片</p>
+    </div>
+    <div class="actions">
+      <button class="action like" onclick="like(this)">♡<small>喜歡</small></button>
+      <button class="action" onclick="comment()">▢<small>留言</small></button>
+      <button class="action" onclick="share()">➤<small>分享</small></button>
+      <button class="action" onclick="mute(this)">🔇<small>聲音</small></button>
+    </div>
+  </section>
+</div>
+<div class="bottom">
+  <span>⌂ 首頁</span>
+  <span>🔥 熱門</span>
+  <span>♡ 收藏</span>
+  <span>♙ 我的</span>
+</div>
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+function like(btn){
+  btn.classList.toggle('liked');
+  btn.firstChild.textContent=btn.classList.contains('liked')?'♥':'♡';
+}
+function mute(btn){
+  const video=btn.closest('.video-card').querySelector('video');
+  video.muted=!video.muted;
+  btn.innerHTML=video.muted?'🔇<small>聲音</small>':'🔊<small>聲音</small>';
+}
+function comment(){
+  alert('留言功能將在後續版本加入');
+}
+function share(){
+  if(navigator.share){
+    navigator.share({title:'TikTok Shorts',url:location.href});
+  }else if(tg){
+    tg.showAlert('可以使用 Telegram 分享此網頁');
+  }else{
+    alert('請複製網頁網址分享');
+  }
+}
+
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    const video=entry.target.querySelector('video');
+    if(entry.isIntersecting){
+      document.querySelectorAll('video').forEach(v=>{
+        if(v!==video)v.pause();
+      });
+      video.play().catch(()=>{});
+    }else{
+      video.pause();
+    }
+  });
+},{threshold:0.65});
+
+document.querySelectorAll('.video-card').forEach(card=>observer.observe(card));
+</script>
+</body>
+</html>
